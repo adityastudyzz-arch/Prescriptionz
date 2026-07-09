@@ -14,11 +14,13 @@ import { router, useFocusEffect } from 'expo-router';
 import { SUBJECTS } from '@/lib/content';
 import { readActiveSession, writeActiveSession, type ActiveSession } from '@/lib/sessionStore';
 import { useProgressContext } from '@/context/ProgressContext';
+import { useAuth } from '@/context/AuthContext';
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { isLoaded } = useProgressContext();
+  const { user } = useAuth();
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
 
   // Populate once stores are loaded on cold launch
@@ -66,20 +68,32 @@ export default function HomeScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={s.header}>
-          <Text style={s.label}>CORPUS MEDICUS</Text>
-          <Text style={s.title}>Pharmacology</Text>
-          <Text style={s.subtitle}>
-            Prescription practice built for active recall.
-          </Text>
+        {/* Header row */}
+        <View style={s.headerRow}>
+          <View>
+            <Text style={s.label}>CORPUS MEDICUS</Text>
+            <Text style={s.title}>Pharmacology</Text>
+          </View>
+          <Pressable
+            style={({ pressed }) => [s.gearBtn, { opacity: pressed ? 0.7 : 1 }]}
+            onPress={() => router.push('/settings')}
+            hitSlop={8}
+          >
+            <Feather name="settings" size={18} color={colors.mutedForeground} />
+          </Pressable>
         </View>
+
+        <Text style={s.subtitle}>
+          Prescription practice built for active recall.
+        </Text>
 
         {/* Active session banner */}
         {currentSession && (
           <View style={s.sessionBanner}>
             <View style={s.sessionBannerLeft}>
-              <Text style={s.sessionBannerLabel}>ACTIVE SESSION</Text>
+              <Text style={[s.sessionBannerLabel, { color: colors.accent }]}>
+                ACTIVE SESSION
+              </Text>
               <Text style={s.sessionBannerTitle}>
                 {SUBJECTS.find((s) => s.slug === currentSession.subject)
                   ?.name ?? currentSession.subject}{' '}
@@ -180,11 +194,13 @@ function ToolCard({
       <View style={s.toolCardRow}>
         <Text style={s.toolCardTitle}>{title}</Text>
         {active ? (
-          <Text style={[s.toolCardBadge, { color: colors.accent }]}>OPEN</Text>
+          <View style={[s.badge, { backgroundColor: colors.accent + '22', borderColor: colors.accent + '50' }]}>
+            <Text style={[s.badgeText, { color: colors.accent }]}>OPEN</Text>
+          </View>
         ) : (
-          <Text style={[s.toolCardBadge, { color: colors.mutedForeground }]}>
-            SOON
-          </Text>
+          <View style={[s.badge, { backgroundColor: colors.border, borderColor: colors.border }]}>
+            <Text style={[s.badgeText, { color: colors.mutedForeground }]}>SOON</Text>
+          </View>
         )}
       </View>
       <Text style={s.toolCardDesc}>{description}</Text>
@@ -196,26 +212,35 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
   return StyleSheet.create({
     root: { flex: 1 },
     scroll: { paddingHorizontal: 20 },
-    header: { marginBottom: 28 },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      marginBottom: 6,
+    },
+    gearBtn: {
+      marginTop: 6,
+      padding: 4,
+    },
     label: {
       fontFamily: 'Inter_600SemiBold',
       fontSize: 10,
       letterSpacing: 2,
       color: colors.mutedForeground,
-      marginBottom: 8,
+      marginBottom: 4,
     },
     title: {
       fontFamily: 'Inter_700Bold',
       fontSize: 34,
       color: colors.foreground,
       letterSpacing: -0.5,
-      marginBottom: 8,
     },
     subtitle: {
       fontFamily: 'Inter_400Regular',
       fontSize: 14,
       color: colors.mutedForeground,
       lineHeight: 20,
+      marginBottom: 24,
     },
     section: { gap: 8 },
     sectionLabel: {
@@ -231,14 +256,14 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       borderColor: colors.border,
       borderRadius: colors.radius,
       padding: 16,
-      marginBottom: 4,
     },
     toolCardDisabled: { opacity: 0.45 },
     toolCardRow: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
       alignItems: 'center',
+      justifyContent: 'space-between',
       marginBottom: 6,
+      gap: 8,
     },
     toolCardTitle: {
       fontFamily: 'Inter_600SemiBold',
@@ -246,8 +271,14 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       color: colors.foreground,
       flex: 1,
     },
-    toolCardBadge: {
-      fontFamily: 'Inter_600SemiBold',
+    badge: {
+      borderWidth: 1,
+      borderRadius: 4,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    badgeText: {
+      fontFamily: 'Inter_700Bold',
       fontSize: 9,
       letterSpacing: 1.5,
     },
@@ -271,7 +302,6 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       fontFamily: 'Inter_600SemiBold',
       fontSize: 9,
       letterSpacing: 2,
-      color: colors.accent,
     },
     sessionBannerTitle: {
       fontFamily: 'Inter_600SemiBold',

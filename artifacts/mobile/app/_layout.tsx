@@ -1,10 +1,13 @@
 import React, { useEffect } from 'react';
+import { StatusBar } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ProgressProvider } from '@/context/ProgressContext';
+import { ThemeProvider, useThemeContext } from '@/context/ThemeContext';
+import { AuthProvider } from '@/context/AuthContext';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -19,13 +22,29 @@ SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
+/**
+ * Inner navigator — has access to Theme and Auth contexts.
+ * Auth-based routing is handled inside the layout files for each route group,
+ * so we don't need redirect logic here. This prevents the flash where the
+ * root effect fires after the (tabs) layout already renders.
+ */
 function RootLayoutNav() {
+  const { effective } = useThemeContext();
+
   return (
-    <ProgressProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </ProgressProvider>
+    <>
+      <StatusBar
+        barStyle={effective === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor="transparent"
+        translucent
+      />
+      <ProgressProvider>
+        <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
+          <Stack.Screen name="welcome" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
+      </ProgressProvider>
+    </>
   );
 }
 
@@ -48,13 +67,17 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <KeyboardProvider>
-              <RootLayoutNav />
-            </KeyboardProvider>
-          </GestureHandlerRootView>
-        </QueryClientProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <QueryClientProvider client={queryClient}>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <KeyboardProvider>
+                  <RootLayoutNav />
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </QueryClientProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </ErrorBoundary>
     </SafeAreaProvider>
   );

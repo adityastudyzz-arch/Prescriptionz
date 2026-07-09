@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  FlatList,
   Platform,
   Pressable,
   ScrollView,
@@ -75,7 +74,7 @@ export default function PrescriptionCrammingIndex() {
           </Text>
         </View>
 
-        {/* Subject grid */}
+        {/* Subject grid — 2 columns, badge on its own row to prevent overflow */}
         <View style={s.grid}>
           {SUBJECTS.map((subject) => {
             const hasCards = cardsBySubject(subject.slug).length > 0;
@@ -98,27 +97,28 @@ export default function PrescriptionCrammingIndex() {
                 }
                 disabled={!hasCards}
               >
-                <View style={s.subjectRow}>
-                  <Text style={s.subjectName}>{subject.name}</Text>
+                {/* Status badge — top-right, own row avoids overflow */}
+                <View style={s.cardTopRow}>
                   {hasCards ? (
-                    <Text style={[s.subjectBadge, { color: colors.accent }]}>
-                      OPEN
-                    </Text>
+                    <View style={[s.statusBadge, {
+                      backgroundColor: colors.accent + '20',
+                      borderColor: colors.accent + '50',
+                    }]}>
+                      <Text style={[s.statusBadgeText, { color: colors.accent }]}>OPEN</Text>
+                    </View>
                   ) : (
-                    <Text
-                      style={[
-                        s.subjectBadge,
-                        { color: colors.mutedForeground },
-                      ]}
-                    >
-                      SOON
-                    </Text>
+                    <View style={[s.statusBadge, {
+                      backgroundColor: colors.border,
+                      borderColor: colors.border,
+                    }]}>
+                      <Text style={[s.statusBadgeText, { color: colors.mutedForeground }]}>SOON</Text>
+                    </View>
                   )}
                 </View>
+
+                <Text style={s.subjectName}>{subject.name}</Text>
                 <Text style={s.subjectDesc}>
-                  {hasCards
-                    ? `${subject.topics.length} topics`
-                    : 'Coming later'}
+                  {hasCards ? `${subject.topics.length} topics` : 'Coming later'}
                 </Text>
               </Pressable>
             );
@@ -133,7 +133,6 @@ export default function PrescriptionCrammingIndex() {
               name="search"
               size={15}
               color={colors.mutedForeground}
-              style={s.searchIcon}
             />
             <TextInput
               style={s.input}
@@ -146,7 +145,7 @@ export default function PrescriptionCrammingIndex() {
               returnKeyType="search"
             />
             {query.length > 0 && (
-              <Pressable onPress={() => setQuery('')}>
+              <Pressable onPress={() => setQuery('')} hitSlop={8}>
                 <Feather name="x" size={15} color={colors.mutedForeground} />
               </Pressable>
             )}
@@ -229,6 +228,7 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       color: colors.mutedForeground,
       lineHeight: 18,
     },
+    // ─── Grid ────────────────────────────────────────────────────────────────
     grid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -236,39 +236,43 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       marginBottom: 28,
     },
     subjectCard: {
-      width: '48%',
+      // Two columns with 8px gap: (100% - 8) / 2
+      width: '48.5%',
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
       borderRadius: colors.radius,
-      padding: 14,
+      padding: 12,
     },
-    subjectCardDisabled: { opacity: 0.45 },
-    subjectRow: {
+    subjectCardDisabled: { opacity: 0.4 },
+    cardTopRow: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
-      marginBottom: 6,
+      marginBottom: 8,
+    },
+    statusBadge: {
+      borderWidth: 1,
+      borderRadius: 4,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    statusBadgeText: {
+      fontFamily: 'Inter_700Bold',
+      fontSize: 8,
+      letterSpacing: 1.5,
     },
     subjectName: {
       fontFamily: 'Inter_600SemiBold',
       fontSize: 13,
       color: colors.foreground,
-      flex: 1,
       lineHeight: 18,
-    },
-    subjectBadge: {
-      fontFamily: 'Inter_600SemiBold',
-      fontSize: 9,
-      letterSpacing: 1.5,
-      marginLeft: 4,
-      marginTop: 1,
+      marginBottom: 4,
     },
     subjectDesc: {
       fontFamily: 'Inter_400Regular',
       fontSize: 11,
       color: colors.mutedForeground,
     },
+    // ─── Search ──────────────────────────────────────────────────────────────
     searchSection: { gap: 0 },
     searchLabel: {
       fontFamily: 'Inter_600SemiBold',
@@ -289,7 +293,6 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       gap: 8,
       marginBottom: 8,
     },
-    searchIcon: {},
     input: {
       flex: 1,
       fontFamily: 'Inter_400Regular',
@@ -326,7 +329,6 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       fontFamily: 'Inter_500Medium',
       fontSize: 11,
       color: colors.mutedForeground,
-      fontVariant: ['tabular-nums'],
     },
   });
 }

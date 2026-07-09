@@ -1,12 +1,12 @@
-import { useColorScheme } from 'react-native';
+import { useThemeContext } from '@/context/ThemeContext';
 import colors from '@/constants/colors';
 
 /**
- * Returns the design tokens for the current color scheme.
- * Falls back to the light palette when no dark key is defined.
+ * Returns design tokens for the current effective color scheme.
+ * Reads from ThemeContext so the user's manual preference is respected.
  */
 export function useColors() {
-  const scheme = useColorScheme();
-  const palette = scheme === 'dark' && colors.dark ? colors.dark : colors.light;
+  const { effective } = useThemeContext();
+  const palette = effective === 'light' ? colors.light : colors.dark;
   return { ...palette, radius: colors.radius };
 }
