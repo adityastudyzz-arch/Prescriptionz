@@ -37,17 +37,12 @@ type FloatingItemDef = {
   delay: number;
 };
 
+// Four items only — one per corner, intentionally clipped at the edges
 const FLOATING_ITEMS: FloatingItemDef[] = [
-  { text: SNIPPETS[0], top: '4%',  left:  '-12%', rotate: '-13deg', delay: 0 },
-  { text: SNIPPETS[1], top: '11%', right: '-14%', rotate: '16deg',  delay: 900 },
-  { text: SNIPPETS[2], top: '28%', left:  '-8%',  rotate: '-7deg',  delay: 1800 },
-  { text: SNIPPETS[3], top: '41%', right: '-10%', rotate: '12deg',  delay: 400 },
-  { text: SNIPPETS[4], top: '57%', left:  '-18%', rotate: '-17deg', delay: 1300 },
-  { text: SNIPPETS[5], top: '66%', right: '-4%',  rotate: '9deg',   delay: 2200 },
-  { text: SNIPPETS[6], top: '76%', left:  '2%',   rotate: '-4deg',  delay: 600 },
-  { text: SNIPPETS[7], top: '85%', right: '-16%', rotate: '14deg',  delay: 1700 },
-  { text: SNIPPETS[8], top: '21%', left:  '6%',   rotate: '5deg',   delay: 2600 },
-  { text: SNIPPETS[9], top: '50%', right: '3%',   rotate: '-9deg',  delay: 1100 },
+  { text: SNIPPETS[0], top: '6%',  left:  '-10%', rotate: '-12deg', delay: 0 },
+  { text: SNIPPETS[3], top: '8%',  right: '-12%', rotate: '14deg',  delay: 700 },
+  { text: SNIPPETS[6], top: '78%', left:  '-8%',  rotate: '-8deg',  delay: 1400 },
+  { text: SNIPPETS[9], top: '80%', right: '-10%', rotate: '11deg',  delay: 400 },
 ];
 
 // ─── Floating prescription component ─────────────────────────────────────────
@@ -217,18 +212,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#0c0c0c',
   },
   floatContainer: {
-    // Use style-based pointerEvents (avoids deprecated props.pointerEvents warning)
     pointerEvents: 'none',
+    // Blur the prescriptions so they read as soft atmosphere, not readable text
+    ...(Platform.OS === 'web' ? ({ filter: 'blur(3px)' } as object) : {}),
   },
   overlay: {
-    backgroundColor: 'rgba(12, 12, 12, 0.72)',
+    // Heavy overlay — prescriptions are ambient texture only
+    backgroundColor: 'rgba(12, 12, 12, 0.88)',
     pointerEvents: 'none',
   },
   floatText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
-    color: 'rgba(240, 237, 232, 0.9)',
-    lineHeight: 20,
+    fontSize: 13,
+    color: 'rgba(240, 237, 232, 0.55)',
+    lineHeight: 22,
     letterSpacing: 0.2,
   },
   center: {
