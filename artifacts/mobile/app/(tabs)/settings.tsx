@@ -18,6 +18,7 @@ import {
   ThemePreference,
   useThemeContext,
 } from '@/context/ThemeContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { initProgressStore } from '@/lib/progressStore';
 import { initSessionStore } from '@/lib/sessionStore';
 
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
   const { preference, setPreference } = useThemeContext();
+  const { autoScroll, setAutoScroll } = usePreferences();
   const [resetting, setResetting] = useState(false);
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
@@ -158,7 +160,38 @@ export default function SettingsScreen() {
           <ThemeOption label="System" value="system" icon="smartphone" />
         </View>
 
-        {/* Preferences section */}
+        {/* Study section */}
+        <SectionHeader label="Study" colors={colors} />
+        <View style={s.listCard}>
+          <View style={s.listRow}>
+            <View style={s.listRowLeft}>
+              <Feather name="arrow-down-circle" size={16} color={colors.mutedForeground} />
+              <View style={{ gap: 2 }}>
+                <Text style={s.listRowText}>Auto-scroll</Text>
+                <Text style={[s.listRowSubtext, { color: colors.mutedForeground }]}>
+                  Scroll to next drug after last field reveals
+                </Text>
+              </View>
+            </View>
+            <Pressable
+              style={[
+                s.toggle,
+                { backgroundColor: autoScroll ? colors.accent : colors.border },
+              ]}
+              onPress={() => setAutoScroll(!autoScroll)}
+              hitSlop={8}
+            >
+              <View
+                style={[
+                  s.toggleThumb,
+                  { transform: [{ translateX: autoScroll ? 18 : 2 }] },
+                ]}
+              />
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Data section */}
         <SectionHeader label="Data" colors={colors} />
         <View style={s.listCard}>
           <Pressable
@@ -328,6 +361,23 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
       fontFamily: 'Inter_500Medium',
       fontSize: 14,
       color: colors.foreground,
+    },
+    listRowSubtext: {
+      fontFamily: 'Inter_400Regular',
+      fontSize: 11,
+      lineHeight: 15,
+    },
+    toggle: {
+      width: 42,
+      height: 26,
+      borderRadius: 13,
+      justifyContent: 'center',
+    },
+    toggleThumb: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      backgroundColor: '#ffffff',
     },
     resetNote: {
       fontFamily: 'Inter_400Regular',

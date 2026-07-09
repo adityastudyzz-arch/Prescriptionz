@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ProgressProvider } from '@/context/ProgressContext';
 import { ThemeProvider, useThemeContext } from '@/context/ThemeContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { PreferencesProvider } from '@/context/PreferencesContext';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -69,13 +70,15 @@ export default function RootLayout() {
       <ErrorBoundary>
         <ThemeProvider>
           <AuthProvider>
-            <QueryClientProvider client={queryClient}>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <KeyboardProvider>
-                  <RootLayoutNav />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </QueryClientProvider>
+            <PreferencesProvider>
+              <QueryClientProvider client={queryClient}>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <KeyboardProvider>
+                    <RootLayoutNav />
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </QueryClientProvider>
+            </PreferencesProvider>
           </AuthProvider>
         </ThemeProvider>
       </ErrorBoundary>

@@ -40,6 +40,7 @@ import {
   type ActiveSession,
 } from '@/lib/sessionStore';
 import { useProgressContext } from '@/context/ProgressContext';
+import { usePreferences } from '@/context/PreferencesContext';
 
 function buildDeck(subject: string, deck: string): Card[] {
   const progress = getAllProgress();
@@ -85,6 +86,7 @@ export default function SessionScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { progress } = useProgressContext();
+  const { autoScroll } = usePreferences();
 
   const hiddenSet = useMemo(
     () =>
@@ -193,17 +195,19 @@ export default function SessionScreen() {
     Haptics.selectionAsync();
 
     // Auto-scroll: when the last blank of a prescription card is revealed,
-    // scroll to the top of the next prescription card (if one exists).
-    const justRevealed = blankSlots[next - 1];
-    if (justRevealed) {
-      const nextSlot = blankSlots[next];
-      const isLastOfCard = !nextSlot || nextSlot.presIdx !== justRevealed.presIdx;
-      const nextPresIdx = justRevealed.presIdx + 1;
-      if (isLastOfCard && nextPresIdx < card.prescriptions.length) {
-        setTimeout(() => {
-          const y = presCardsYRef.current + (cardOffsetsRef.current[nextPresIdx] ?? 0) - 16;
-          scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: true });
-        }, 180);
+    // scroll to the top of the next prescription card (if one exists and setting is on).
+    if (autoScroll) {
+      const justRevealed = blankSlots[next - 1];
+      if (justRevealed) {
+        const nextSlot = blankSlots[next];
+        const isLastOfCard = !nextSlot || nextSlot.presIdx !== justRevealed.presIdx;
+        const nextPresIdx = justRevealed.presIdx + 1;
+        if (isLastOfCard && nextPresIdx < card.prescriptions.length) {
+          setTimeout(() => {
+            const y = presCardsYRef.current + (cardOffsetsRef.current[nextPresIdx] ?? 0) - 16;
+            scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: true });
+          }, 1500);
+        }
       }
     }
   };
