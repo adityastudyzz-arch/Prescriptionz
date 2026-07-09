@@ -1,0 +1,2 @@
+- [Expo AsyncStorage race pattern](expo-asyncstorage-race.md) — screens must gate on isLoaded before reading sync caches from AsyncStorage-backed stores
+- [Expo Router (tabs) as Stack](expo-router-group-stack.md) — a (tabs) route group layout can use Stack navigator; group name is cosmetic only
