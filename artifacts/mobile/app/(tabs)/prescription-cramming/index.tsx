@@ -230,14 +230,12 @@ function makeStyles(colors: ReturnType<typeof useColors>) {
     },
     // ─── Grid ────────────────────────────────────────────────────────────────
     grid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
+      flexDirection: 'column',
       gap: 8,
       marginBottom: 28,
     },
     subjectCard: {
-      // Two columns with 8px gap: (100% - 8) / 2
-      width: '48.5%',
+      width: '100%',
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,

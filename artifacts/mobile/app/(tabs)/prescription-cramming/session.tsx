@@ -191,6 +191,21 @@ export default function SessionScreen() {
     setRevealedCount(next);
     persistState({ revealedCount: next });
     Haptics.selectionAsync();
+
+    // Auto-scroll: when the last blank of a prescription card is revealed,
+    // scroll to the top of the next prescription card (if one exists).
+    const justRevealed = blankSlots[next - 1];
+    if (justRevealed) {
+      const nextSlot = blankSlots[next];
+      const isLastOfCard = !nextSlot || nextSlot.presIdx !== justRevealed.presIdx;
+      const nextPresIdx = justRevealed.presIdx + 1;
+      if (isLastOfCard && nextPresIdx < card.prescriptions.length) {
+        setTimeout(() => {
+          const y = presCardsYRef.current + (cardOffsetsRef.current[nextPresIdx] ?? 0) - 16;
+          scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: true });
+        }, 180);
+      }
+    }
   };
 
   const rate = (r: Rating) => {
@@ -237,6 +252,11 @@ export default function SessionScreen() {
     }
     Haptics.selectionAsync();
   };
+
+  // ── Auto-scroll refs ────────────────────────────────────────────────────────
+  const scrollRef = useRef<ScrollView>(null);
+  const presCardsYRef = useRef(0);
+  const cardOffsetsRef = useRef<number[]>([]);
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
@@ -367,6 +387,7 @@ export default function SessionScreen() {
 
       {/* Card content */}
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[
           s.cardScroll,
           { paddingBottom: ACTION_HEIGHT + 12 },
@@ -443,7 +464,10 @@ export default function SessionScreen() {
         </View>
 
         {/* Prescription cards */}
-        <View style={s.presCards}>
+        <View
+          style={s.presCards}
+          onLayout={(e) => { presCardsYRef.current = e.nativeEvent.layout.y; }}
+        >
           {card.prescriptions.map((p, i) => (
             <PrescriptionCard
               key={i}
@@ -454,6 +478,7 @@ export default function SessionScreen() {
               hiddenSet={hiddenSet}
               isExam={!!isExam}
               colors={colors}
+              onCardLayout={(y) => { cardOffsetsRef.current[i] = y; }}
             />
           ))}
         </View>
@@ -562,6 +587,7 @@ function PrescriptionCard({
   hiddenSet,
   isExam,
   colors,
+  onCardLayout,
 }: {
   p: Prescription;
   presIdx: number;
@@ -570,6 +596,7 @@ function PrescriptionCard({
   hiddenSet: Set<FieldKey>;
   isExam: boolean;
   colors: ColorsType;
+  onCardLayout?: (y: number) => void;
 }) {
   const isSlotRevealed = (field: FieldKey) => {
     const idx = blankSlots.findIndex(
@@ -606,6 +633,7 @@ function PrescriptionCard({
 
   return (
     <View
+      onLayout={(e) => onCardLayout?.(e.nativeEvent.layout.y)}
       style={[
         presCardStyles.card,
         {
